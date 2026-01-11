@@ -2,8 +2,9 @@ import NextAuth from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import { prisma as db } from '@/lib/db';
 import bcrypt from 'bcrypt';
+import { NextAuthOptions } from 'next-auth';
 
-const handler = NextAuth({
+export const authOptions: NextAuthOptions = {
   providers: [
     CredentialsProvider({
       name: 'Credentials',
@@ -12,30 +13,28 @@ const handler = NextAuth({
         password: { label: 'Password', type: 'password' },
       },
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
-          return null;
-        }
+        if (!credentials?.email || !credentials?.password) {return null;}
 
         const user = await db.user.findUnique({
-          where: {
-            email: credentials.email,
-          },
+          where: { email: credentials.email },
+          include: { resumeContext: true },
         });
 
-        if (!user) {
-          return null;
-        }
+        if (!user) {return null;}
 
         const passwordMatch = await bcrypt.compare(
           credentials.password,
           user.password
         );
 
-        if (!passwordMatch) {
-          return null;
-        }
+        if (!passwordMatch) {return null;}
 
-        return user;
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          resumeContext: user.resumeContext,
+        };
       },
     }),
   ],
@@ -47,13 +46,16 @@ const handler = NextAuth({
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
+        token.hasResume = user.resumeContext.length > 0;
       }
       return token;
     },
     async session({ session, token }) {
-      if (session.user) {
-        session.user.id = token.id as string;
-      }
+      session.user = {
+        ...session.user,
+        id: token.id,
+        hasResume: token.hasResume,
+      };
       return session;
     },
   },
@@ -61,6 +63,8 @@ const handler = NextAuth({
   pages: {
     signIn: '/login',
   },
-});
+};
+
+const handler = NextAuth(authOptions);
 
 export { handler as GET, handler as POST };
