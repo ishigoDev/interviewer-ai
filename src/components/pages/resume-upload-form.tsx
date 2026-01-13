@@ -1,11 +1,10 @@
 'use client';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { HandMetal, Loader2 } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -13,53 +12,47 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { useSession } from 'next-auth/react';
+import { toast } from 'react-hot-toast';
+import { useUploadResume } from '@/services/upload';
 
 interface IFormInput {
   resume: FileList;
 }
 
 export function ResumeUploadForm() {
+  const { data: session } = useSession();
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<IFormInput>();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
 
-  const onSubmit = async (data: IFormInput) => {
-    setLoading(true);
-    setError('');
+  const { mutate, isPending } = useUploadResume();
 
+  useEffect(() => {
+    if (errors.resume?.message) {
+      toast.error(errors.resume.message);
+    }
+  }, [errors.resume]);
+
+  const onSubmit = (data: IFormInput) => {
     const formData = new FormData();
     formData.append('file', data.resume[0]);
-
-    try {
-      const response = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (response.ok) {
-        // Handle successful upload
-        // console.log('File uploaded successfully');
-      } else {
-        const data = await response.json();
-        setError(data.error || 'Something went wrong.');
-      }
-    } catch (error) {
-      setError(error);
-    } finally {
-      setLoading(false);
-    }
+    mutate(formData);
   };
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[550px]">
       <Card className="w-full max-w-2xl">
         <CardHeader>
-          <CardTitle>Upload Your Resume</CardTitle>
-          <CardDescription>Upload your resume to get started</CardDescription>
+          <CardTitle className="flex">
+            Hi {session?.user?.name} !{' '}
+            <HandMetal className="ml-[10px]" color="#ff8000" />
+          </CardTitle>
+          <CardDescription>
+            Please Upload your resume to get started
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -72,13 +65,9 @@ export function ResumeUploadForm() {
                   required: 'Please select a file to upload.',
                 })}
               />
-              {errors.resume && (
-                <p className="text-red-500">{errors.resume.message}</p>
-              )}
             </div>
-            {error && <p className="text-red-500">{error}</p>}
-            <Button className="w-full" type="submit" disabled={loading}>
-              {loading ? (
+            <Button className="w-full" type="submit" disabled={isPending}>
+              {isPending ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
                 'Upload'

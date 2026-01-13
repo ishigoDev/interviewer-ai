@@ -1,5 +1,4 @@
 import { DefaultSession } from 'next-auth';
-import { ResumeEmbedding } from '@/generated/prisma/client';
 
 declare module 'next-auth' {
   interface Session {
@@ -10,7 +9,8 @@ declare module 'next-auth' {
   }
 
   interface User {
-    resumeContext: ResumeEmbedding[];
+    id: string;
+    resumeContext: string;
   }
 }
 
