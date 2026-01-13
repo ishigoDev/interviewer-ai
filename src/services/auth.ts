@@ -38,7 +38,7 @@ export const useSignUp = (reset: () => void) => {
       }
 
       if (signInRes?.ok) {
-        router.replace('dashboard');
+        router.replace('/resume-upload');
       }
     },
     onError: (error: any) => {

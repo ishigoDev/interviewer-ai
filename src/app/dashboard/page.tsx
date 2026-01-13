@@ -1,7 +1,12 @@
 import { getServerSession } from 'next-auth';
+import { redirect } from 'next/navigation';
+import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 
 export default async function DashboardPage() {
-  const session = await getServerSession();
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.hasResume) {
+    redirect('/resume-upload');
+  }
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-between p-24">
