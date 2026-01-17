@@ -27,6 +27,8 @@ model User {
   // Relations
   interviews    Interview[]
   resumeContext ResumeEmbedding[] 
+  resetToken       String?   @unique
+  resetTokenExpiry DateTime?
 }
 
 // --- 2. VECTOR STORAGE (The Resume) ---

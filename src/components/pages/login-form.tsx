@@ -57,6 +57,15 @@ export function LoginForm() {
             Sign up
           </a>
         </p>
+        <p className="text-center text-sm text-white mt-3">
+          Forgot Password?{' '}
+          <a
+            href="/forgot-password"
+            className="text-[#ff9e3d] hover:text-[#ff9e3d]"
+          >
+            Reset it here
+          </a>
+        </p>
       </div>
     </div>
   );
